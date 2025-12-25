@@ -16,7 +16,7 @@
         position: absolute;
         top: 5px;
         right: 5px;
-        background-color: rgba(255, 0, 0, 0.5); /* Màu nền của nút X */
+        background-color: rgba(255, 0, 0, 0.5); 
         color: white;
         border: none;
         border-radius: 25%;
@@ -40,7 +40,6 @@
                 <input asp-for="TieuDe" class="form-control" placeholder="Nhập tiêu đề bài viết" required />
             </div>
 
-            <!-- 🟢 Chuyển sang radio button -->
             <div class="col-md-6">
                 <label class="form-label fw-bold d-block">Loại bài đăng</label>
                 <div class="form-check form-check-inline">
@@ -93,31 +92,21 @@
                 <div class="border rounded p-3 bg-white">
                     <input type="file" name="AnhSanPham" id="imageInput" multiple class="form-control" accept="image /png, image /jpeg, image/tiff,image/tif" />
                     <div id="previewContainer" class="mt-3 d-flex flex-wrap gap-2">
-                        <!-- Kiểm tra xem ảnh có tồn tại trong Model.AnhBaiViets không -->
                         @if (Model.AnhBaiViets != null && Model.AnhBaiViets.Any())
                         {
-                            <!-- Hiển thị ảnh nếu có -->
-                            @* <img src="@Url.Content(Model.AnhBaiViets.FirstOrDefault()?.DuongDan ?? "/images/no-image.png")"
-                                 alt="Ảnh sản phẩm" class="product-img" /> *@
+                           
                             <img src="@Url.Content(Model.AnhBaiViets.FirstOrDefault()?.DuongDan)"
                                  alt="Ảnh sản phẩm" class="product-img" />
                         }
                         else
                         {
-                            <!-- Nếu không có ảnh thì hiển thị ảnh mặc định -->
-                           // <img src="@Url.Content("/images/no-image.png")" alt="Ảnh sản phẩm" class="product-img" />
+                           
                         }
                     </div>
-                    <div id="errorContainer" style="color: red; margin-top: 10px;"></div> <!-- Thông báo lỗi -->
+                    <div id="errorContainer" style="color: red; margin-top: 10px;"></div> 
                 </div>
                 </div>
             </div>
-
-
-
-
-       @* </div> *@
-
         <div class="text-center mt-4">
             <button type="submit" class="btn btn-success px-5 py-2 fw-bold">
                 <i class="fa-solid fa-paper-plane me-2"></i>Đăng bài
@@ -128,7 +117,6 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    // 🎁 Ẩn/hiện ô Giá khi chọn loại bài đăng (radio)
     $('input[name="LoaiBaiDang"]').change(function () {
         const loai = $('input[name="LoaiBaiDang"]:checked').val();
         if (loai === "Tặng") {
@@ -140,47 +128,38 @@
         }
     }).trigger('change');
 
-    // 📏 Lấy size theo danh mục
     $('#MaDanhMuc').change(function () {
         const categoryId = $(this).val();
-        const dropdown = $('#SizeDropdown').closest('.col-md-4'); // lấy cả ô Size
-
+        const dropdown = $('#SizeDropdown').closest('.col-md-4'); 
         if (categoryId) {
             $.getJSON(`/BaiViet/GetSizesByCategory?categoryId=${categoryId}`, function (sizes) {
                 const sizeSelect = $('#SizeDropdown');
                 sizeSelect.empty();
 
                 if (sizes.length === 0) {
-                    dropdown.hide(); // ẩn ô size
+                    dropdown.hide(); 
                 } else {
-                    dropdown.show(); // hiển thị lại nếu có size
+                    dropdown.show(); 
                     sizeSelect.append(`<option value="">-- Chọn size --</option>`);
                     sizes.forEach(size => sizeSelect.append(`<option value="${size}">${size}</option>`));
                 }
             });
         } else {
-            dropdown.hide(); // ẩn nếu chưa chọn danh mục
+            dropdown.hide(); 
         }
     }).trigger('change');
-
-    // 🖼️ Preview ảnh
            document.getElementById('imageInput').addEventListener('change', function (event) {
-        const allowedExtensions = ['image/png', 'image/jpeg', 'image/tiff', 'image/tif']; // Các định dạng hợp lệ
+        const allowedExtensions = ['image/png', 'image/jpeg', 'image/tiff', 'image/tif']; 
         const files = event.target.files;
 
         const container = document.getElementById('previewContainer');
-        const errorMessages = []; // Dùng để lưu thông báo lỗi
-
-        container.innerHTML = ''; // Xóa preview trước khi thêm ảnh mới
-
-        // Kiểm tra từng tệp và chỉ thêm những tệp hợp lệ
+        const errorMessages = []; 
+        container.innerHTML = ''; 
         for (const file of files) {
             if (!allowedExtensions.includes(file.type)) {
                 errorMessages.push(`Tệp ${file.name} không hợp lệ! Chỉ chấp nhận hình ảnh PNG, JPEG, hoặc TIFF.`);
-                continue; // Bỏ qua tệp không hợp lệ
+                continue; 
             }
-
-            // Nếu tệp hợp lệ, hiển thị ảnh
             const reader = new FileReader();
             reader.onload = (e) => {
                 const imgWrapper = document.createElement('div');
@@ -193,12 +172,11 @@
                 img.style.objectFit = 'cover';
                 img.style.margin = '5px';
 
-                // Tạo nút xóa
                 const deleteButton = document.createElement('button');
                 deleteButton.innerHTML = 'X';
                 deleteButton.classList.add('btn', 'btn-danger', 'btn-sm', 'delete-btn');
                 deleteButton.onclick = () => {
-                    imgWrapper.remove(); // Xóa hình khi nhấn nút xóa
+                    imgWrapper.remove(); 
                 };
 
                 imgWrapper.appendChild(img);
@@ -208,13 +186,10 @@
             reader.readAsDataURL(file);
         }
 
-        // Hiển thị thông báo lỗi nếu có tệp không hợp lệ
+        
         if (errorMessages.length > 0) {
             document.getElementById('errorContainer').innerText = errorMessages.join("\n");
         }
     });
-
-
-
 
 </script>

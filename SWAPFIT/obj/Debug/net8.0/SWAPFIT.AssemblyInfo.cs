@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SWAPFIT")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d346aed92bacda96668e9bd5735d133ed59c2414")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6e57675c975dbd3d011608f05558f2a745924874")]
 [assembly: System.Reflection.AssemblyProductAttribute("SWAPFIT")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SWAPFIT")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

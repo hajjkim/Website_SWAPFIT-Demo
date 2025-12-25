@@ -5,7 +5,6 @@
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
     ViewData["Title"] = "Bảng điều khiển - Admin";
 
-    // QUAN TRỌNG: Phải đúng tên ViewBag mà Controller truyền vào
     var pendingReports = ViewBag.PendingReports as List<SWAPFIT.Models.BaoCaoTaiKhoan>;
 }
 
@@ -31,7 +30,6 @@
         color: #888;
     }
 
-    /* CARD CHUNG */
     .dashboard-card {
         border: none;
         border-radius: 18px;
@@ -45,7 +43,6 @@
         color: #555;
     }
 
-    /* THẺ THỐNG KÊ NHỎ */
     .stat-card {
         border-radius: 16px;
         border: none;
@@ -100,8 +97,7 @@
         background: #6c757d;
     }
 
-    /* QUICK ACTIONS */
-    /* QUICK ACTIONS */
+   
     .quick-action-btn {
         border-radius: 50%;
         width: 58px;
@@ -126,7 +122,7 @@
         color: #555;
     }
 
-    /* Sử dụng các kích thước linh hoạt cho các thẻ */
+   
     .row .col-4 {
         display: flex;
         justify-content: center;
@@ -134,7 +130,7 @@
     }
 
     .quick-action-btn {
-        margin: 10px 0; /* Giãn cách giữa các nút */
+        margin: 10px 0; 
     }
 
     @@media (max-width: 768px) {
@@ -148,9 +144,6 @@
             font-size: 10px;
         }
     }
-
-
-    /* BẢNG BÀI VIẾT CHỜ DUYỆT */
     .table-pending th {
         font-size: 13px;
     }
@@ -165,7 +158,6 @@
         font-size: 11px;
     }
 
-    /* VÙNG LINK ĐIỀU HƯỚNG */
     .nav-actions a {
         border-radius: 20px;
         font-size: 13px;
@@ -175,38 +167,7 @@
 
 <div class="dashboard-wrapper">
 
-    <!-- TIÊU ĐỀ TRÊN CÙNG -->
-@* <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <div>
-            <h4 class="dashboard-title mb-0">Dashboard quản trị</h4>
-            <div class="dashboard-subtitle">Tổng quan hệ thống SWAPFIT</div>
-        </div>
-
-        <div class="nav-actions d-flex gap-2 flex-wrap">
-            <a asp-action="Users" class="btn btn-outline-primary btn-sm">👤 Quản lý người dùng</a>
-            <a asp-controller="Category" asp-action="Index" class="btn btn-outline-warning btn-sm">📂 Danh mục</a>
-            <a asp-action="Brands" class="btn btn-outline-secondary btn-sm">🏷️ Thương hiệu</a>
-            <a asp-action="Posts" class="btn btn-outline-success btn-sm">📰 Bài viết</a>
-            <a asp-action="ManageVouchers" class="btn btn-outline-info btn-sm">🎟️ Voucher</a>
-            <a asp-controller="Admin"
-               asp-action="ThongKeDanhMuc"
-               class="btn btn-outline-dark btn-sm">
-                📊 Thống kê danh mục
-            </a>
-            <a asp-controller="Admin"
-               asp-action="Orders"
-               class="btn btn-outline-secondary btn-sm">
-                📦 Quản lý đơn hàng
-            </a>
-            <a asp-controller="Admin"
-               asp-action="BaoCaoTaiKhoan"
-               class="btn btn-outline-danger btn-sm">
-                ⚠ Báo cáo tài khoản
-            </a>
-        </div>
-    </div> *@
-
-    <!-- THÔNG BÁO -->
+    
 @if (TempData["Success"] != null)
 {
         <div class="alert alert-success text-center fw-semibold">@TempData["Success"]</div>
@@ -216,9 +177,7 @@
         <div class="alert alert-danger text-center fw-semibold">@TempData["Error"]</div>
 }
 
-    <!-- HÀNG 1: THỐNG KÊ + QUICK ACTION -->
     <div class="row mb-4">
-        <!-- CỘT 1: THỐNG KÊ NHỎ -->
         <div class="col-lg-4 mb-3">
             <div class="dashboard-card p-3">
                 <div class="dashboard-card-header mb-2">Tổng quan hệ thống</div>
@@ -275,7 +234,6 @@
             </div>
         </div>
 
-        <!-- CỘT 2: BIỂU ĐỒ -->
         <div class="col-lg-4 mb-3">
             <div class="dashboard-card p-3 h-100">
                 <div class="dashboard-card-header mb-2">📈 Thống kê tổng quan</div>
@@ -283,13 +241,12 @@
             </div>
         </div>
 
-        <!-- CỘT 3: QUICK ACTION -->
-        <!-- CỘT 3: QUICK ACTION -->
+       
         <div class="col-lg-4 mb-3">
             <div class="dashboard-card p-3 h-100">
                 <div class="dashboard-card-header mb-3">⚡ Thao tác nhanh</div>
                 <div class="row text-center gy-3">
-                    <!-- Row 1 -->
+                  
                     <div class="col-4">
                         <button type="button" class="quick-action-btn" onclick="location.href='@Url.Action("Users")'">
                             👤
@@ -311,7 +268,7 @@
 
                     </div>
 
-                    <!-- Row 2 -->
+             
                     <div class="col-4">
                         <button type="button" class="quick-action-btn" onclick="location.href='@Url.Action("Brands")'">
                             🏷️
@@ -331,7 +288,7 @@
                         <div class="quick-action-label">Trang chủ</div>
                     </div>
 
-                    <!-- Row 3 -->
+                 
                     <div class="col-4">
                         <button type="button" class="quick-action-btn" onclick="location.href='@Url.Action("ThongKeDanhMuc", "Admin")'">
                             📊
@@ -363,7 +320,7 @@
         </div>
 
 
-        <!-- HÀNG 2: BÀI VIẾT CHỜ DUYỆT -->
+     
         <div class="row">
             <div class="col-12">
                 <div class="dashboard-card p-3">
@@ -397,7 +354,6 @@
                                         <tr>
                                             <td class="text-center fw-semibold">@post.MaBaiViet</td>
 
-                                            <!-- CỘT 2: TIÊU ĐỀ (CLICK ĐỂ XEM CHI TIẾT) -->
                                             <td class="text-start">
                                                 <a asp-action="PostDetails"
                                                    asp-route-id="@post.MaBaiViet"
@@ -407,7 +363,6 @@
                                             </td>
 
 
-                                            <!-- CỘT 3: NGƯỜI ĐĂNG -->
                                             <td class="text-center">
                                                 @{
                                                     var tenNguoiDang = post.NguoiDung?.HoTen;
@@ -425,12 +380,10 @@
                                                 @tenNguoiDang
                                             </td>
 
-                                            <!-- CỘT 4: NGÀY TẠO -->
                                             <td class="text-center">
                                                 @post.NgayTao?.ToString("dd/MM/yyyy")
                                             </td>
 
-                                            <!-- CỘT 5: TRẠNG THÁI -->
                                             <td class="text-center">
                                                 @{
                                                     string badgeClass = post.TrangThai == "Đã duyệt"
@@ -444,16 +397,11 @@
                                                 </span>
                                             </td>
 
-                                            <!-- CỘT 6: THAO TÁC -->
+                                         
                                             <td class="text-center">
                                                 <a asp-action="Duyet" asp-route-id="@post.MaBaiViet" class="btn btn-success btn-sm me-1">✔ Duyệt</a>
                                                 <a asp-action="TuChoi" asp-route-id="@post.MaBaiViet" class="btn btn-warning btn-sm me-1">✖ Từ chối</a>
-                                                @* <a asp-action="DeletePostAdmin"
-                                               asp-route-id="@post.MaBaiViet"
-                                               class="btn btn-danger btn-sm"
-                                               onclick="return confirm('Bạn chắc chắn muốn xóa bài viết này?');">
-                                                🗑️ Xóa
-                                            </a> *@
+                                                
                                             </td>
                                         </tr>
                                     }
@@ -467,7 +415,6 @@
             </div>
         </div>
 
-        <!-- HÀNG 3: BÁO CÁO TÀI KHOẢN GẦN ĐÂY -->
         <div class="row mt-4">
             <div class="col-12">
                 <div class="dashboard-card p-3">
@@ -503,14 +450,13 @@
                                     {
                                         <tr>
                                             <td class="text-center fw-semibold">@report.Id</td>
-                                            <!-- NGƯỜI BỊ BÁO CÁO -->
                                             <td>
                                                 @{
                                                     var reportedUser = report.NguoiBiBaoCao?.HoTen ?? report.NguoiBiBaoCao?.TenDangNhap ?? "Không rõ";
                                                 }
                                                 @reportedUser
                                             </td>
-                                            <!-- NGƯỜI BÁO CÁO -->
+                                          
                                             <td>
                                                 @{
                                                     var reportingUser = report.NguoiBaoCao?.HoTen ?? report.NguoiBaoCao?.TenDangNhap ?? "Không rõ";

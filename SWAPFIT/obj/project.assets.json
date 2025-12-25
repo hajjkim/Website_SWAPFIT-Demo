@@ -5417,11 +5417,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ACRE\\source\\repos\\SWAPFIT\\SWAPFIT\\SWAPFIT.csproj",
+      "projectUniqueName": "D:\\SWAPFIT\\SWAPFIT\\SWAPFIT.csproj",
       "projectName": "SWAPFIT",
-      "projectPath": "C:\\Users\\ACRE\\source\\repos\\SWAPFIT\\SWAPFIT\\SWAPFIT.csproj",
+      "projectPath": "D:\\SWAPFIT\\SWAPFIT\\SWAPFIT.csproj",
       "packagesPath": "C:\\Users\\ACRE\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ACRE\\source\\repos\\SWAPFIT\\SWAPFIT\\obj\\",
+      "outputPath": "D:\\SWAPFIT\\SWAPFIT\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

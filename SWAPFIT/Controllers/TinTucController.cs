@@ -19,27 +19,23 @@ namespace SWAPFIT.Controllers
             _context = context;
             _env = env;
         }
-
-        // ================================
-        // 🟢 DANH SÁCH "CHO TẶNG"
-        // ================================
         public async Task<IActionResult> ChoTang(
-    string? query,                    // TÌM KIẾM
-    string? sort,                     // SẮP XẾP
-    List<int>? DanhMucIds,
-    List<int>? ThuongHieuIds,
-    List<string>? Sizes,
-    string? Tinh)
+                string? query,                  
+                string? sort,                     
+                List<int>? DanhMucIds,
+                List<int>? ThuongHieuIds,
+                List<string>? Sizes,
+                string? Tinh,
+                 int page = 1,
+                int pageSize = 9)
         {
-            // Bắt đầu query
+           
             var baiViets = _context.BaiViets
                 .Include(x => x.DanhMuc)
                 .Include(x => x.ThuongHieu)
                 .Include(x => x.AnhBaiViets)
                 .Include(x => x.DiaChi)
                 .Where(x => x.LoaiBaiDang == "Tặng" && x.TrangThai == "Đang hiển thị");
-
-            // TÌM KIẾM THEO TÊN HOẶC MÔ TẢ
             if (!string.IsNullOrWhiteSpace(query))
             {
                 query = query.Trim().ToLower();
@@ -47,40 +43,30 @@ namespace SWAPFIT.Controllers
                     (x.TieuDe != null && x.TieuDe.ToLower().Contains(query)) ||
                     (x.NoiDung != null && x.NoiDung.ToLower().Contains(query)));
             }
-
-            // LỌC DANH MỤC
             if (DanhMucIds != null && DanhMucIds.Any())
                 baiViets = baiViets.Where(x => x.MaDanhMuc.HasValue && DanhMucIds.Contains(x.MaDanhMuc.Value));
 
-            // LỌC THƯƠNG HIỆU
             if (ThuongHieuIds != null && ThuongHieuIds.Any())
                 baiViets = baiViets.Where(x => x.MaThuongHieu.HasValue && ThuongHieuIds.Contains(x.MaThuongHieu.Value));
 
-            // LỌC SIZE
             if (Sizes != null && Sizes.Any())
                 baiViets = baiViets.Where(x => x.Size != null && Sizes.Contains(x.Size));
 
-            // LỌC TỈNH
             if (!string.IsNullOrEmpty(Tinh))
                 baiViets = baiViets.Where(x => x.DiaChi != null && x.DiaChi.Tinh == Tinh);
 
-            // SẮP XẾP
             baiViets = sort switch
             {
                 "price_asc" => baiViets.OrderBy(x => x.GiaSanPham ?? 0),
                 "price_desc" => baiViets.OrderByDescending(x => x.GiaSanPham ?? 0),
-                _ => baiViets.OrderByDescending(x => x.NgayTao) // Mới nhất
+                _ => baiViets.OrderByDescending(x => x.NgayTao) 
             };
-
-            // GỬI DỮ LIỆU CHO VIEW (để giữ trạng thái tìm kiếm, lọc)
             ViewBag.CurrentSearch = query;
             ViewBag.CurrentSort = sort;
             ViewBag.DanhMucIds = DanhMucIds ?? new List<int>();
             ViewBag.ThuongHieuIds = ThuongHieuIds;
             ViewBag.Sizes = Sizes ?? new List<string>();
             ViewBag.SelectedTinh = Tinh;
-
-            // Load danh sách lọc
             ViewBag.DanhMucs = await _context.DanhMucs.ToListAsync();
             ViewBag.ThuongHieus = await _context.ThuongHieus.ToListAsync();
 
@@ -93,32 +79,39 @@ namespace SWAPFIT.Controllers
 
             if (!tinhs.Any())
                 tinhs = GetDanhSachTinhMacDinh();
+            if (page <= 0) page = 1;
+            if (pageSize <= 0) pageSize = 9;
 
-            ViewBag.Tinhs = tinhs;
+            var totalItems = await baiViets.CountAsync();
+            var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+            if (totalPages > 0 && page > totalPages) page = totalPages;
 
-            return View(await baiViets.ToListAsync());
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = totalItems;
+
+            var data = await baiViets
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+            return View(data);
         }
-
-        // ================================
-        // 🟢 DANH SÁCH "THANH LÝ"
-        // ================================
         public async Task<IActionResult> ThanhLy(
-    string? query,                    // TÌM KIẾM
-    string? sort,                     // SẮP XẾP
-    List<int>? DanhMucIds,
-    List<int>? ThuongHieuIds,
-    List<string>? Sizes,
-    string? Tinh)
-        {
-            // Bắt đầu query: chỉ lấy bài viết "Bán" + đang hiển thị
-            var baiViets = _context.BaiViets
+            string? query,                    
+            string? sort,                     
+            List<int>? DanhMucIds,
+            List<int>? ThuongHieuIds,
+            List<string>? Sizes,
+            string? Tinh,
+             int page = 1,
+                int pageSize = 9)
+        {            var baiViets = _context.BaiViets
                 .Include(x => x.DanhMuc)
                 .Include(x => x.ThuongHieu)
                 .Include(x => x.AnhBaiViets)
                 .Include(x => x.DiaChi)
                 .Where(x => x.TrangThai == "Đang hiển thị" && x.LoaiBaiDang == "Bán");
-
-            // TÌM KIẾM THEO TIÊU ĐỀ HOẶC MÔ TẢ
             if (!string.IsNullOrWhiteSpace(query))
             {
                 query = query.Trim().ToLower();
@@ -126,40 +119,29 @@ namespace SWAPFIT.Controllers
                     (x.TieuDe != null && x.TieuDe.ToLower().Contains(query)) ||
                     (x.NoiDung != null && x.NoiDung.ToLower().Contains(query)));
             }
-
-            // LỌC DANH MỤC
             if (DanhMucIds != null && DanhMucIds.Any())
                 baiViets = baiViets.Where(x => x.MaDanhMuc.HasValue && DanhMucIds.Contains(x.MaDanhMuc.Value));
-
-            // LỌC THƯƠNG HIỆU
             if (ThuongHieuIds != null && ThuongHieuIds.Any())
                 baiViets = baiViets.Where(x => x.MaThuongHieu.HasValue && ThuongHieuIds.Contains(x.MaThuongHieu.Value));
 
-            // LỌC SIZE
             if (Sizes != null && Sizes.Any())
                 baiViets = baiViets.Where(x => x.Size != null && Sizes.Contains(x.Size));
 
-            // LỌC TỈNH
             if (!string.IsNullOrEmpty(Tinh))
                 baiViets = baiViets.Where(x => x.DiaChi != null && x.DiaChi.Tinh == Tinh);
 
-            // SẮP XẾP
             baiViets = sort switch
             {
                 "price_asc" => baiViets.OrderBy(x => x.GiaSanPham ?? 0),
                 "price_desc" => baiViets.OrderByDescending(x => x.GiaSanPham ?? 0),
-                _ => baiViets.OrderByDescending(x => x.NgayTao) // Mới nhất mặc định
+                _ => baiViets.OrderByDescending(x => x.NgayTao) 
             };
-
-            // GỬI DỮ LIỆU CHO VIEW ĐỂ GIỮ TRẠNG THÁI
             ViewBag.CurrentSearch = query;
             ViewBag.CurrentSort = sort;
             ViewBag.DanhMucIds = DanhMucIds ?? new List<int>();
             ViewBag.ThuongHieuIds = ThuongHieuIds;
             ViewBag.Sizes = Sizes ?? new List<string>();
             ViewBag.SelectedTinh = Tinh;
-
-            // Load danh sách lọc
             ViewBag.DanhMucs = await _context.DanhMucs.ToListAsync();
             ViewBag.ThuongHieus = await _context.ThuongHieus.ToListAsync();
 
@@ -171,17 +153,28 @@ namespace SWAPFIT.Controllers
                 .ToListAsync();
 
             if (!tinhs.Any())
-                tinhs = GetDanhSachTinhMacDinh(); // Hàm bạn đã có
+                tinhs = GetDanhSachTinhMacDinh(); 
 
             ViewBag.Tinhs = tinhs;
+            if (page <= 0) page = 1;
+            if (pageSize <= 0) pageSize = 9;
 
-            return View(await baiViets.ToListAsync());
+            var totalItems = await baiViets.CountAsync();
+            var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+            if (totalPages > 0 && page > totalPages) page = totalPages;
+
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = totalItems;
+
+            var data = await baiViets
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+            return View(data);
+           
         }
-
-
-        // ================================
-        // 🟢 CHI TIẾT BÀI VIẾT / SẢN PHẨM
-        // ================================
         public IActionResult ChiTiet(int id)
         {
             var baiViet = _context.BaiViets
@@ -192,35 +185,27 @@ namespace SWAPFIT.Controllers
             if (baiViet == null)
                 return NotFound();
 
-            // ⭐ LOAD NGƯỜI BÁN CHẮC CHẮN 100%
             baiViet.NguoiDung = _context.NguoiDungs
                 .FirstOrDefault(u => u.MaNguoiDung == baiViet.MaNguoiDung);
 
-            // Load bình luận
             ViewBag.BinhLuans = _context.BinhLuanTinTucs
                 .Where(x => x.MaTinTuc == id)
                 .Include(x => x.NguoiDung)
                 .OrderByDescending(x => x.NgayBinhLuan)
                 .ToList();
 
-            // Sản phẩm liên quan - Thêm điều kiện để loại bỏ sản phẩm đã xóa
             ViewBag.SanPhamLienQuan = _context.BaiViets
                 .Include(b => b.AnhBaiViets)
                 .Where(b => b.MaDanhMuc == baiViet.MaDanhMuc
                          && b.MaBaiViet != baiViet.MaBaiViet
                          && b.LoaiBaiDang == baiViet.LoaiBaiDang
-                         && b.TrangThai != "Đã xóa")  // Điều kiện loại bỏ bài viết đã xóa
+                         && b.TrangThai != "Đã xóa")  
                 .OrderByDescending(b => b.NgayTao)
                 .Take(4)
                 .ToList();
 
             return View(baiViet);
         }
-
-
-        // ================================
-        // 🟢 THÊM BÌNH LUẬN
-        // ================================
         [HttpPost]
         public async Task<IActionResult> ThemBinhLuan(int baiVietId, string noiDung, int? parentId)
         {
@@ -247,12 +232,6 @@ namespace SWAPFIT.Controllers
             return RedirectToAction("ChiTiet", new { id = baiVietId });
         }
 
-
-
-
-        // ================================
-        // 🔹 Danh sách tỉnh fallback
-        // ================================
         private List<string> GetDanhSachTinhMacDinh()
         {
             return new List<string>

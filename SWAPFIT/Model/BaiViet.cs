@@ -16,7 +16,7 @@ namespace SWAPFIT.Models
         public int MaBaiViet { get; set; }
 
         [Required]
-        [ForeignKey("NguoiDung")] // Tham chiếu tới đối tượng NguoiDung thay vì trường MaNguoiDung
+        [ForeignKey("NguoiDung")] 
         public int MaNguoiDung { get; set; }
 
         public NguoiDung? NguoiDung { get; set; }
@@ -41,7 +41,6 @@ namespace SWAPFIT.Models
 
         public DateTime? NgayTao { get; set; }
 
-        // 🆕 Thêm trường mới
         [StringLength(20)]
         public string? Size { get; set; }
 
@@ -49,7 +48,6 @@ namespace SWAPFIT.Models
         public int SoLuong { get; set; }
 
         public ICollection<AnhBaiViet>? AnhBaiViets { get; set; }
-        // ==================== Navigation properties ====================
         [ForeignKey(nameof(MaDanhMuc))]
         public DanhMuc? DanhMuc { get; set; }
 
@@ -58,11 +56,6 @@ namespace SWAPFIT.Models
 
         [ForeignKey(nameof(MaDiaChi))]
         public DiaChi? DiaChi { get; set; }
-        public string? LyDo { get; set; } // thêm dấu ? để nullable → không bắt buộc nữa
-        //public string HoTen { get; internal set; }
-        //public string TenDangNhap { get; internal set; }
-        //public string TenDanhMuc { get; internal set; }
-        //public string HinhAnh { get; internal set; }
-        //public string DuongDan { get; internal set; }
+        public string? LyDo { get; set; } 
     }
 }

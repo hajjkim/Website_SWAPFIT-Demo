@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Http;
 using System.IO;
 using System;
 using System.Linq;
+using SWAPFIT.Model;
+
+using System.Drawing;
+using System.Drawing.Imaging;
 
 namespace SWAPFIT.Controllers
 {
@@ -17,8 +21,7 @@ namespace SWAPFIT.Controllers
             _context = context;
         }
 
-        // 🟢 GET: /Account/Login
-        // 🟢 GET: /Account/Login
+       
         [HttpGet]
         public IActionResult Login()
         {
@@ -35,7 +38,7 @@ namespace SWAPFIT.Controllers
             return View();
         }
 
-        // 🟢 POST: /Account/Login
+     
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Login(string tenDangNhap, string matKhau)
@@ -58,7 +61,7 @@ namespace SWAPFIT.Controllers
                 return View();
             }
 
-            // Cho phép admin đăng nhập dù trạng thái là gì
+          
             if (user.VaiTro?.ToLower() != "admin")
             {
                 if (user.TrangThai == null || user.TrangThai != "Hoạt động")
@@ -79,17 +82,21 @@ namespace SWAPFIT.Controllers
         }
 
 
-        // 🟢 GET: /Account/Register
         [HttpGet]
         public IActionResult Register()
         {
             return View();
         }
-
-        // 🟢 POST: /Account/Register
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Register(NguoiDung model, IFormFile? anhDaiDien)
+        public IActionResult Register(
+       NguoiDung model,
+       IFormFile? anhDaiDien,
+       string? tenNganHang,
+       string? soTaiKhoan,
+       string? chuTaiKhoan,
+       List<IFormFile>? qrImages  
+   )
         {
             if (!ModelState.IsValid)
             {
@@ -97,7 +104,7 @@ namespace SWAPFIT.Controllers
                 return View(model);
             }
 
-            // Kiểm tra trùng tên đăng nhập hoặc email
+            
             if (_context.NguoiDungs.Any(u => u.TenDangNhap == model.TenDangNhap))
             {
                 ViewBag.Error = "Tên đăng nhập đã tồn tại!";
@@ -109,25 +116,21 @@ namespace SWAPFIT.Controllers
                 return View(model);
             }
 
-            // Xử lý upload ảnh đại diện
+            
             if (anhDaiDien != null && anhDaiDien.Length > 0)
             {
                 string uploadFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
-                if (!Directory.Exists(uploadFolder))
-                    Directory.CreateDirectory(uploadFolder);
+                if (!Directory.Exists(uploadFolder)) Directory.CreateDirectory(uploadFolder);
 
-                string fileName = Guid.NewGuid().ToString() + Path.GetExtension(anhDaiDien.FileName);
+                string fileName = Guid.NewGuid().ToString("N") + Path.GetExtension(anhDaiDien.FileName);
                 string filePath = Path.Combine(uploadFolder, fileName);
 
                 using (var stream = new FileStream(filePath, FileMode.Create))
-                {
                     anhDaiDien.CopyTo(stream);
-                }
 
                 model.AnhDaiDien = "/uploads/avatars/" + fileName;
             }
 
-            // Gán thông tin mặc định
             model.NgayTao = DateTime.Now;
             model.VaiTro = "User";
             model.TrangThai = "Hoạt động";
@@ -135,11 +138,80 @@ namespace SWAPFIT.Controllers
             _context.NguoiDungs.Add(model);
             _context.SaveChanges();
 
+            
+            bool hasBank =
+                !string.IsNullOrWhiteSpace(tenNganHang) ||
+                !string.IsNullOrWhiteSpace(soTaiKhoan) ||
+                !string.IsNullOrWhiteSpace(chuTaiKhoan) ||
+                (qrImages != null && qrImages.Any(f => f != null && f.Length > 0));
+
+            if (hasBank)
+            {
+                
+                if (string.IsNullOrWhiteSpace(tenNganHang) ||
+                    string.IsNullOrWhiteSpace(soTaiKhoan) ||
+                    string.IsNullOrWhiteSpace(chuTaiKhoan))
+                {
+                    ViewBag.Error = "Vui lòng nhập đầy đủ thông tin ngân hàng (Tên ngân hàng, Số tài khoản, Chủ tài khoản).";
+                    return View(model);
+                }
+
+                var bank = new TaiKhoanNganHang
+                {
+                    MaNguoiDung = model.MaNguoiDung,
+                    TenNganHang = tenNganHang?.Trim(),
+                    SoTaiKhoan = soTaiKhoan?.Trim(),
+                    ChuTaiKhoan = chuTaiKhoan?.Trim(),
+                };
+
+              
+                var savedQrPaths = new List<string>();
+
+                if (qrImages != null)
+                {
+                    var validFiles = qrImages.Where(f => f != null && f.Length > 0).ToList();
+
+                    if (validFiles.Count > 8)
+                    {
+                        ViewBag.Error = "Chỉ được tải lên tối đa 8 ảnh QR.";
+                        return View(model);
+                    }
+
+                    string qrFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "qrcode");
+                    if (!Directory.Exists(qrFolder)) Directory.CreateDirectory(qrFolder);
+
+                    foreach (var file in validFiles)
+                    {
+                        var ext = Path.GetExtension(file.FileName).ToLower();
+                        var allowed = new[] { ".png", ".jpg", ".jpeg", ".webp" };
+                        if (!allowed.Contains(ext))
+                        {
+                            ViewBag.Error = "Chỉ cho phép ảnh: PNG/JPG/JPEG/WEBP.";
+                            return View(model);
+                        }
+
+                        string fileName = $"qr_{model.MaNguoiDung}_{Guid.NewGuid():N}{ext}";
+                        string filePath = Path.Combine(qrFolder, fileName);
+
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                            file.CopyTo(stream);
+
+                        savedQrPaths.Add("/uploads/qrcode/" + fileName);
+                    }
+                }
+
+                if (savedQrPaths.Count > 0)
+                    bank.QrCodeImage = string.Join(";", savedQrPaths);
+
+                _context.TaiKhoanNganHang.Add(bank);
+                _context.SaveChanges();
+            }
+
             TempData["Success"] = "Đăng ký thành công! Vui lòng đăng nhập.";
             return RedirectToAction("Login");
         }
 
-        // 🟢 GET: /Account/Logout
+
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();

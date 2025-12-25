@@ -1,10 +1,56 @@
 ﻿@model SWAPFIT.Models.DonHang
+<style>
+    .ck-box {
+        border: 1px dashed #28a745;
+        background: #f6fffa;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 10px 0 16px 0;
+    }
+
+    .ck-title {
+        font-weight: 700;
+        color: #198754;
+    }
+
+    .ck-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        letter-spacing: .3px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #198754;
+        color: #fff;
+        display: inline-block;
+    }
+</style>
 
 <div class="container mt-4">
 
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body">
             <h3 class="mb-3 fw-bold">🧾 Đơn hàng #@Model.MaDonHang</h3>
+
+            @if ((Model.PhuongThucThanhToan ?? "").Trim() == "ChuyenKhoan"
+                        && !string.IsNullOrWhiteSpace(Model.NoiDungChuyenKhoan))
+            {
+                <div class="alert alert-success d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>✅ Nội dung người mua đã chuyển khoản:</strong>
+                        <span class="badge bg-success ms-2" style="font-size: 1rem;">
+                            @Model.NoiDungChuyenKhoan
+                        </span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-success btn-sm"
+                            onclick="copyText('@Model.NoiDungChuyenKhoan')">
+                        📋 Copy
+                    </button>
+                </div>
+            }
+
+
 
             <div class="row mb-2">
                 <div class="col-md-6">
@@ -30,7 +76,6 @@
         </div>
     </div>
 
-    <!-- Sản phẩm -->
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-header bg-light fw-bold fs-5">
             Sản phẩm trong đơn hàng
@@ -49,7 +94,7 @@
                 <tbody>
                     @foreach (var ct in Model.ChiTietDonHangs)
                     {
-                        var anhSanPham = "/images/no-image.png"; // Ảnh mặc định
+                        var anhSanPham = "/images/no-image.png";
                         var firstImg = ct.BaiViet?.AnhBaiViets?.OrderBy(a => a.MaAnh).FirstOrDefault();
                         if (firstImg != null)
                         {
@@ -84,7 +129,6 @@
         </div>
     </div>
 
-    <!-- Cập nhật trạng thái -->
     @if (Model.MaNguoiBan == Context.Session.GetInt32("MaNguoiDung"))
     {
         <div class="card shadow-sm border-0 p-4">
@@ -112,95 +156,3 @@
 
 
 
-@* @model SWAPFIT.Models.BaoCaoTaiKhoan
-
-@{
-    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
-    string tenNguoiBaoCao = Model.NguoiBaoCao?.HoTen ?? Model.NguoiBaoCao?.TenDangNhap ?? "Không rõ";
-    string tenNguoiBiBaoCao = Model.NguoiBiBaoCao?.HoTen ?? Model.NguoiBiBaoCao?.TenDangNhap ?? "Không rõ";
-    string trangThaiClass = Model.TrangThai switch
-    {
-        "DaXuLy" => "badge bg-success",
-        "DangXuLy" => "badge bg-info",
-        _ => "badge bg-warning text-dark"
-    };
-}
-
-<div class="container py-4">
-    <div class="mb-4">
-        <h3 class="fw-bold text-primary">
-            ⚠ Chi tiết báo cáo tài khoản
-        </h3>
-        <p class="text-muted">Xem thông tin đầy đủ của báo cáo này</p>
-    </div>
-    <div class="card shadow-sm border-0 rounded-3">
-        <div class="card-header bg-light fw-semibold">
-            Thông tin báo cáo
-        </div>
-        <div class="card-body">
-            <div class="mb-3">
-                <label class="fw-semibold text-secondary">Người báo cáo:</label>
-                <div class="fs-5">
-                    👤 @tenNguoiBaoCao
-                </div>
-            </div>
-            <div class="mb-3">
-                <label class="fw-semibold text-secondary">Người bị báo cáo:</label>
-                <div class="fs-5 text-danger">
-                    🚫 @tenNguoiBiBaoCao
-                </div>
-            </div>
-            <div class="mb-3">
-                <label class="fw-semibold text-secondary">Thời gian báo cáo:</label>
-                <div>
-                    🕒 @Model.NgayTao.ToString("HH:mm dd/MM/yyyy")
-                </div>
-            </div>
-            <div class="mb-3">
-                <label class="fw-semibold text-secondary">Trạng thái:</label>
-                <div>
-                    <span class="@trangThaiClass px-3 py-1 rounded-pill">
-                        @Model.TrangThai
-                    </span>
-                </div>
-            </div>
-            <hr />
-            <div class="mb-3">
-                <label class="fw-semibold text-secondary">Lý do báo cáo:</label>
-                <p class="mt-1 fs-5">@Model.LyDo</p>
-            </div>
-            @if (!string.IsNullOrWhiteSpace(Model.MoTaChiTiet))
-            {
-                <div class="mb-3">
-                    <label class="fw-semibold text-secondary">Mô tả chi tiết:</label>
-                    <div class="alert alert-light border mt-1">
-                        @Model.MoTaChiTiet
-                    </div>
-                </div>
-            }
-            <!-- Hiển thị các hình ảnh báo cáo -->
-            @if (Model.BaoCaoTaiKhoanAnhs != null && Model.BaoCaoTaiKhoanAnhs.Any())
-            {
-                <div class="mb-4">
-                    <label class="fw-semibold text-secondary fs-5">Hình ảnh làm bằng chứng:</label>
-                    <div class="row g-3 mt-2">
-                        @foreach (var anh in Model.BaoCaoTaiKhoanAnhs)
-                        {
-                            <div class="col-lg-4 col-md-6">
-                                <!-- Đảm bảo đường dẫn đúng -->
-                                <a href="@Url.Content(anh.DuongDan)" target="_blank">
-                                    <img src="@Url.Content(anh.DuongDan)" class="img-fluid rounded shadow-sm border"
-                                         style="max-height: 400px; object-fit: cover;" alt="Bằng chứng" />
-                                </a>
-                            </div>
-                        }
-                    </div>
-                </div>
-            }
-            else
-            {
-                <p class="text-muted fst-italic">Không có hình ảnh nào được tải lên.</p>
-            }
-        </div>
-    </div>
-</div> *@

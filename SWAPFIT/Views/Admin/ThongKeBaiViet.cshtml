@@ -10,7 +10,6 @@
         📋 Thống kê bài viết của @(!string.IsNullOrEmpty(Model.HoTen) ? Model.HoTen : Model.TenDangNhap)
     </h3>
 
-    <!-- THỐNG KÊ TỔNG QUAN -->
     <div class="row mb-4 text-center">
         <div class="col-md-3 mb-2">
             <div class="card shadow-sm border-0">
@@ -46,7 +45,6 @@
         </div>
     </div>
 
-    <!-- DANH SÁCH BÀI VIẾT -->
     <h5 class="mb-3">📜 Danh sách bài viết</h5>
 
     @if (!Model.DanhSachBaiViet.Any())

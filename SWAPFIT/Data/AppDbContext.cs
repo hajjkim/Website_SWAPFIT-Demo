@@ -10,10 +10,6 @@ namespace SWAPFIT.Data
             : base(options)
         {
         }
-
-        // ===========================================================
-        // 🔹 Các DbSet (bảng chính trong hệ thống)
-        // ===========================================================
         public DbSet<NguoiDung> NguoiDungs { get; set; }
         public DbSet<DanhMuc> DanhMucs { get; set; }
         public DbSet<DoCu> DoCus { get; set; }
@@ -48,21 +44,14 @@ namespace SWAPFIT.Data
         public DbSet<UserVoucher> UserVouchers { get; set; }
         public DbSet<BaoCaoTaiKhoanAnh> BaoCaoTaiKhoanAnhs { get; set; }
         public object BaiVietDTO { get; internal set; }
-        // Trong ApplicationDbContext.cs → thêm 1 dòng này (bắt buộc!)
         public DbSet<ThongKeDanhMucTongHop> ThongKeDanhMucTongHops { get; set; } = null!;
-        // ===========================================================
-        // 🔹 Cấu hình mối quan hệ và ràng buộc
-        // ===========================================================
+        public DbSet<TaiKhoanNganHang> TaiKhoanNganHang { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
-            // 🟢 Định dạng tiền tệ chuẩn
             modelBuilder.Entity<DoCu>()
                 .Property(d => d.GiaTriUocTinh)
                 .HasPrecision(18, 2);
-
-            // 🟢 Tránh lỗi Multiple Cascade Paths trong bảng YeuCau
             modelBuilder.Entity<YeuCau>()
                 .HasOne(y => y.NguoiGui)
                 .WithMany()
@@ -74,50 +63,31 @@ namespace SWAPFIT.Data
                 .WithMany()
                 .HasForeignKey(y => y.NguoiNhanId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            // ======================================================
-            // 🔸 Cấu hình cho bảng DoCu (phục vụ dropdown ở BaiVietController)
-            // ======================================================
             modelBuilder.Entity<DoCu>()
                 .HasOne<DanhMuc>()
                 .WithMany()
                 .HasForeignKey(d => d.MaDanhMuc)
                 .OnDelete(DeleteBehavior.Restrict);
-
             modelBuilder.Entity<DoCu>()
                 .HasOne<ThuongHieu>()
                 .WithMany()
                 .HasForeignKey(d => d.MaThuongHieu)
                 .OnDelete(DeleteBehavior.Restrict);
-
             modelBuilder.Entity<DoCu>()
                 .HasOne<NguoiDung>()
                 .WithMany()
                 .HasForeignKey(d => d.MaNguoiDung)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // 🔸 Địa chỉ liên kết với người dùng
             modelBuilder.Entity<DiaChi>()
                 .HasOne<NguoiDung>()
                 .WithMany()
                 .HasForeignKey(d => d.MaNguoiDung)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // 🔸 Bảng BaiViet liên kết với người đăng
-            //modelBuilder.Entity<BaiViet>()
-            //    .HasOne<NguoiDung>()
-            //    .WithMany()
-            //    .HasForeignKey(b => b.MaNguoiDung)
-            //    .OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<BaiViet>()
-    .HasOne(b => b.NguoiDung)
-    .WithMany(n => n.BaiViets)
-    .HasForeignKey(b => b.MaNguoiDung)
-       .OnDelete(DeleteBehavior.Cascade);
-
-            // ======================================================
-            // 🧺 Cấu hình quan hệ cho Giỏ hàng và Chi tiết giỏ hàng
-            // ======================================================
+                .HasOne(b => b.NguoiDung)
+                .WithMany(n => n.BaiViets)
+                .HasForeignKey(b => b.MaNguoiDung)
+                 .OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<GioHang>()
                 .HasMany(g => g.ChiTietGioHangs)
                 .WithOne(ct => ct.GioHang)
@@ -129,32 +99,29 @@ namespace SWAPFIT.Data
                 .WithMany()
                 .HasForeignKey(ct => ct.MaBaiViet)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            // ⚙️ Cấu hình tránh lỗi Multiple Cascade Paths cho TinNhan
             modelBuilder.Entity<TinNhan>()
                 .HasOne<NguoiDung>()
-                .WithMany() // Không cần navigation ở NguoiDung
+                .WithMany() 
                 .HasForeignKey(t => t.MaNguoiGui)
-                .OnDelete(DeleteBehavior.NoAction); // 👈 đổi Cascade → NoAction
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<TinNhan>()
                 .HasOne<NguoiDung>()
                 .WithMany()
                 .HasForeignKey(t => t.MaNguoiNhan)
-                .OnDelete(DeleteBehavior.NoAction); // 👈 cả 2 dùng NoAction là an toàn nhất
-                                                    // Người mua
+                .OnDelete(DeleteBehavior.NoAction); 
             modelBuilder.Entity<DonHang>()
                 .HasOne(d => d.NguoiMua)
-                .WithMany()
+                .WithMany(u => u.DonMua)
                 .HasForeignKey(d => d.MaNguoiMua)
-                .OnDelete(DeleteBehavior.Restrict); // tránh xóa cascade
+                .OnDelete(DeleteBehavior.Restrict);
 
-            // Người bán
             modelBuilder.Entity<DonHang>()
                 .HasOne(d => d.NguoiBan)
-                .WithMany()
+                .WithMany(u => u.DonBan)
                 .HasForeignKey(d => d.MaNguoiBan)
                 .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.Entity<BaoCaoTaiKhoan>()
                 .HasOne(b => b.NguoiBaoCao)
                 .WithMany()
@@ -170,19 +137,27 @@ namespace SWAPFIT.Data
                 .HasOne(udp => udp.UuDai)
                 .WithMany()
                 .HasForeignKey(udp => udp.MaUuDai)
-                .OnDelete(DeleteBehavior.Restrict);  // Ensuring we don't cascade deletes in this case
+                .OnDelete(DeleteBehavior.Restrict); 
 
             modelBuilder.Entity<UuDaiSanPham>()
                 .HasOne(udp => udp.DoCu)
                 .WithMany()
                 .HasForeignKey(udp => udp.MaDoCu)
-                .OnDelete(DeleteBehavior.Restrict);  // Similarly, ensuring no cascading delete here
+                .OnDelete(DeleteBehavior.Restrict);  
 
             modelBuilder.Entity<BaoCaoTaiKhoanAnh>()
-       .HasOne(b => b.BaoCaoTaiKhoan)
-       .WithMany(b => b.BaoCaoTaiKhoanAnhs)  // Đảm bảo rằng BaoCaoTaiKhoan có thuộc tính điều hướng để lấy các hình ảnh
-       .HasForeignKey(b => b.BaoCaoTaiKhoanId)
-        .OnDelete(DeleteBehavior.Restrict);
+               .HasOne(b => b.BaoCaoTaiKhoan)
+               .WithMany(b => b.BaoCaoTaiKhoanAnhs)  
+               .HasForeignKey(b => b.BaoCaoTaiKhoanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<TaiKhoanNganHang>()
+                 .HasOne(tk => tk.NguoiDung)
+                 .WithOne(u => u.TaiKhoanNganHang)
+                 .HasForeignKey<TaiKhoanNganHang>(tk => tk.MaNguoiDung)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+
         }
     }
 }

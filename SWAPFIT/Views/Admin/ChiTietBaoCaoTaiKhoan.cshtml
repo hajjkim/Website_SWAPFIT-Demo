@@ -64,7 +64,6 @@
                     </div>
                 </div>
             }
-            <!-- Hiển thị các hình ảnh báo cáo -->
             @if (Model.BaoCaoTaiKhoanAnhs != null && Model.BaoCaoTaiKhoanAnhs.Any())
             {
                 <div class="mb-4">
@@ -73,7 +72,6 @@
                         @foreach (var anh in Model.BaoCaoTaiKhoanAnhs)
                         {
                             <div class="col-lg-4 col-md-6">
-                                <!-- Đảm bảo đường dẫn đúng -->
                                 <a href="@Url.Content(anh.DuongDan)" target="_blank">
                                     <img src="@Url.Content(anh.DuongDan)" class="img-fluid rounded shadow-sm border"
                                          style="max-height: 400px; object-fit: cover;" alt="Bằng chứng" />

@@ -31,7 +31,6 @@ public class ChatHub : Hub
         _context.TinNhans.Add(chatMessage);
         await _context.SaveChangesAsync();
 
-        // Notify the other user
         await Clients.Group(receiverId.ToString()).SendAsync("ReceiveMessage", senderId, message, chatMessage.ThoiGianGui);
     }
 }

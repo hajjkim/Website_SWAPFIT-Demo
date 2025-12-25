@@ -45,5 +45,8 @@ namespace SWAPFIT.Models
         public string? PhuongThucGiaoHang { get; set; }
 
         public List<ChiTietDonHang> ChiTietDonHangs { get; set; } = new();
+        public string? MaDonHangTam { get; set; }
+        public string? NoiDungChuyenKhoan { get; set; } // nếu bạn muốn lưu luôn nội dung CK
+
     }
 }

@@ -18,31 +18,23 @@ namespace SWAPFIT.Controllers
         {
             _context = context;
         }
-
-        // ====================================================
-        // 🔐 KIỂM TRA QUYỀN ADMIN
-        // ====================================================
         private bool IsAdmin()
         {
             var role = HttpContext.Session.GetString("Role");
             return role != null && role.ToLower() == "admin";
         }
-
-        // ====================================================
-        // 🏠 DASHBOARD
-        // ====================================================
         public IActionResult Dashboard()
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
 
-            // --- Thống kê số lượng ---
+          
             ViewBag.TotalUsers = _context.NguoiDungs.Count();
             ViewBag.TotalPosts = _context.BaiViets.Count();
             ViewBag.TotalCategories = _context.DanhMucs.Count();
             ViewBag.TotalBrands = _context.ThuongHieus.Count();
 
-            // --- Bài viết chờ duyệt ---
+           
             var pendingPosts = _context.BaiViets
                 .Where(b => b.TrangThai == "Chờ duyệt")
                 .OrderByDescending(b => b.NgayTao)
@@ -58,7 +50,7 @@ namespace SWAPFIT.Controllers
                         .FirstOrDefault() ?? "Không xác định"
                 })
                 .AsEnumerable()
-                .Select(x => new BaiViet // ép về BaiViet để View vẫn dùng được
+                .Select(x => new BaiViet 
                 {
                     MaBaiViet = x.MaBaiViet,
                     TieuDe = x.TieuDe,
@@ -67,13 +59,13 @@ namespace SWAPFIT.Controllers
                     NguoiDung = new NguoiDung { HoTen = x.TenNguoiDang }
                 })
                 .ToList();
-            // Lấy danh sách báo cáo tài khoản chờ xử lý
+            
             var pendingReports = _context.BaoCaoTaiKhoans
      .Include(r => r.NguoiBaoCao)
      .Include(r => r.NguoiBiBaoCao)
-     .Where(r => r.TrangThai == "Moi" || r.TrangThai == "Chưa xử lý") // ← ĐÚNG
+     .Where(r => r.TrangThai == "Moi" || r.TrangThai == "Chưa xử lý") 
      .OrderByDescending(r => r.NgayTao)
-     .Take(10) // lấy tối đa 10 báo cáo mới nhất
+     .Take(10) 
      .ToList();
 
             ViewBag.PendingReports = pendingReports;
@@ -81,122 +73,14 @@ namespace SWAPFIT.Controllers
         }
 
 
-        // ====================================================
-        // 📝 DANH SÁCH TẤT CẢ BÀI VIẾT
-        // ====================================================
-        //public IActionResult Posts()
-        //{
-        //    if (!IsAdmin())
-        //        return RedirectToAction("Index", "Home");
-
-        //    var posts = _context.BaiViets
-        //        .Include(p => p.NguoiDung)  // Đảm bảo bao gồm NguoiDung
-        //        .OrderByDescending(p => p.NgayTao)
-        //        .AsEnumerable() // Chuyển đổi sang LINQ to Objects (Client-side)
-        //        .Select(p => new BaiViet
-        //        {
-        //            MaBaiViet = p.MaBaiViet,
-        //            TieuDe = p.TieuDe,
-        //            LoaiBaiDang = p.LoaiBaiDang,
-        //            NgayTao = p.NgayTao,
-        //            TrangThai = p.TrangThai,
-        //            GiaSanPham = p.GiaSanPham,
-        //            SoLuong = p.SoLuong,
-        //            NoiDung = p.NoiDung,
-        //            NguoiDung = p.NguoiDung != null ? new NguoiDung
-        //            {
-        //                MaNguoiDung = p.NguoiDung.MaNguoiDung,
-        //                HoTen = !string.IsNullOrWhiteSpace(p.NguoiDung.HoTen)
-        //                        ? p.NguoiDung.HoTen
-        //                        : !string.IsNullOrWhiteSpace(p.NguoiDung.TenDangNhap)
-        //                            ? p.NguoiDung.TenDangNhap
-        //                            : "Người dùng không xác định"
-        //            }
-        //            : new NguoiDung { HoTen = "Người dùng không xác định" }
-        //        })
-        //        .ToList();
-
-        //    foreach (var post in posts)
-        //    {
-        //        Console.WriteLine($"Post ID: {post.MaBaiViet}, Title: {post.TieuDe}, Người đăng: {post.NguoiDung?.HoTen ?? "Không có thông tin"}");
-        //        // Kiểm tra thêm chi tiết trong post để đảm bảo rằng 'NguoiDung' được liên kết chính xác
-        //        Console.WriteLine($"NguoiDung - MaNguoiDung: {post.NguoiDung?.MaNguoiDung}, HoTen: {post.NguoiDung?.HoTen}, TenDangNhap: {post.NguoiDung?.TenDangNhap}");
-        //    }
-
-        //    return View(posts);
-        //}
-
-        //public IActionResult Posts()
-        //{
-        //    if (!IsAdmin())
-        //        return RedirectToAction("Index", "Home");
-
-        //    var posts = _context.BaiViets
-        //        .Include(p => p.NguoiDung)  // Bao gồm NguoiDung
-        //        .OrderByDescending(p => p.NgayTao)
-        //        .Select(p => new BaiViet
-        //        {
-        //            MaBaiViet = p.MaBaiViet,
-        //            TieuDe = p.TieuDe,
-        //            LoaiBaiDang = p.LoaiBaiDang,
-        //            NgayTao = p.NgayTao,
-        //            TrangThai = p.TrangThai,
-        //            GiaSanPham = p.GiaSanPham,
-        //            SoLuong = p.SoLuong,
-        //            NoiDung = p.NoiDung,
-        //            NguoiDung = new NguoiDung
-        //            {
-        //                HoTen = GetHoTenNguoiDung(p.NguoiDung) // Sử dụng phương thức helper
-        //            }
-        //        })
-        //        .ToList();
-
-        //    // Lưu thông tin debug nếu cần thiết
-        //    foreach (var post in posts)
-        //    {
-        //        TempData["DebugLog"] += $"Post ID: {post.MaBaiViet}, Title: {post.TieuDe}, Người đăng: {post.NguoiDung?.HoTen ?? "Không có thông tin"}\n";
-        //    }
-
-        //    return View(posts);
-        //}
+        
 
         public IActionResult Posts()
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
-
-            //  var posts = _context.BaiViets
-            //.FromSqlRaw(
-            //    "SELECT b.MaBaiViet, b.TieuDe, b.MaNguoiDung, n.HoTen, b.GiaSanPham, b.LoaiBaiDang, n.TenDangNhap, b.NgayTao, b.TrangThai, " +
-            //    "b.LyDo, b.MaDanhMuc, b.MaDiaChi, b.MaThuongHieu, " +
-            //    "b.NguoiDungMaNguoiDung, b.NoiDung, b.Size, b.SoLuong " +  // Adding new columns here
-            //    "FROM BaiViets b " +
-            //    "LEFT JOIN NguoiDungs n ON b.MaNguoiDung = n.MaNguoiDung"
-            //)
-            //.Select(b => new BaiVietDTO
-            //{
-            //    MaBaiViet = b.MaBaiViet,
-            //    TieuDe = b.TieuDe,
-            //    MaNguoiDung = b.MaNguoiDung,
-            //    HoTen = b.HoTen,
-            //    GiaSanPham = b.GiaSanPham,
-            //    TenDangNhap = b.TenDangNhap,
-            //    NgayTao = b.NgayTao,
-            //    TrangThai = b.TrangThai,
-            //    LoaiBaiDang = b.LoaiBaiDang,
-            //    LyDo = b.LyDo,
-            //    MaDanhMuc = b.MaDanhMuc,
-            //    MaDiaChi = b.MaDiaChi,
-            //    MaThuongHieu = b.MaThuongHieu,
-            //    // Mapping NguoiDungMaNguoiDung
-            //    NoiDung = b.NoiDung,  // Mapping NoiDung
-            //                          // Size = b.Size,        // Mapping Size
-            //    SoLuong = b.SoLuong   // Mapping SoLuong
-            //})
-            //.OrderByDescending(b => b.NgayTao)
-            //.ToList();
             var posts = _context.BaiViets
-      .Include(b => b.NguoiDung) // Điều này sẽ tự động JOIN với bảng NguoiDungs
+      .Include(b => b.NguoiDung) 
       .Select(b => new BaiVietDTO
       {
           MaBaiViet = b.MaBaiViet,
@@ -217,13 +101,6 @@ namespace SWAPFIT.Controllers
       })
       .OrderByDescending(b => b.NgayTao)
       .ToList();
-
-
-
-
-
-
-
             foreach (var post in posts)
             {
                 Console.WriteLine($"MaBaiViet: {post.MaBaiViet}, TenDangNhap: {post.TenDangNhap}, HoTen: {post.HoTen},manguoidung: {post.MaNguoiDung}");
@@ -232,7 +109,7 @@ namespace SWAPFIT.Controllers
 
 
 
-            return View(posts);  // Trả về view với dữ liệu bài viết
+            return View(posts);  
         }
 
 
@@ -241,41 +118,10 @@ namespace SWAPFIT.Controllers
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
-
-            //        var post = _context.BaiViets
-            //.FromSqlRaw(
-            //    "SELECT TOP(1) b.MaBaiViet, b.TieuDe, b.MaNguoiDung, b.MaDanhMuc, b.MaThuongHieu, b.GiaSanPham, b.LoaiBaiDang, b.NgayTao, b.TrangThai, b.SoLuong, b.NoiDung, " +
-            //    "b.LyDo, b.MaDiaChi, n.HoTen, d.TenDanhMuc, a.DuongDan, n.MaNguoiDung AS NguoiDungMaNguoiDung,b.Size " +
-            //    "FROM BaiViets b " +
-            //    "LEFT JOIN NguoiDungs n ON b.MaNguoiDung = n.MaNguoiDung " +
-            //    "LEFT JOIN DanhMucs d ON b.MaDanhMuc = d.MaDanhMuc " +
-            //    "LEFT JOIN AnhBaiViets a ON b.MaBaiViet = a.MaBaiViet " +
-            //    "WHERE b.MaBaiViet = {0}", id
-            //)
-            //.Select(b => new BaiVietDTO
-            //{
-            //    MaBaiViet = b.MaBaiViet,
-            //    TieuDe = b.TieuDe,
-            //    MaNguoiDung = b.MaNguoiDung,
-            //    HoTen = b.HoTen,
-            //    GiaSanPham = b.GiaSanPham,
-            //    LoaiBaiDang = b.LoaiBaiDang,
-            //    NgayTao = b.NgayTao,
-            //    TrangThai = b.TrangThai,
-            //    SoLuong = b.SoLuong,
-            //    NoiDung = b.NoiDung,
-            //    TenDanhMuc = b.TenDanhMuc,
-            //    LyDo = b.LyDo,
-            //    MaDanhMuc = b.MaDanhMuc,
-            //    MaDiaChi = b.MaDiaChi,
-            //    MaThuongHieu = b.MaThuongHieu, // Ensure this is mapped only once
-            //    HinhAnhs = new List<string> { b.DuongDan ?? string.Empty }
-            //})
-            //.FirstOrDefault();
             var post = _context.BaiViets
-               .Include(b => b.NguoiDung) // Include thông tin người dùng
-               .Include(b => b.DanhMuc)   // Include thông tin danh mục
-               .Include(b => b.AnhBaiViets) // Include ảnh bài viết
+               .Include(b => b.NguoiDung) 
+               .Include(b => b.DanhMuc)   
+               .Include(b => b.AnhBaiViets) 
                .Where(b => b.MaBaiViet == id)
                .Select(b => new BaiVietDTO
                {
@@ -295,7 +141,7 @@ namespace SWAPFIT.Controllers
                    MaDanhMuc = b.MaDanhMuc,
                    MaDiaChi = b.MaDiaChi,
                    MaThuongHieu = b.MaThuongHieu,
-                   HinhAnhs = b.AnhBaiViets.Select(a => a.DuongDan).ToList() // Lấy danh sách ảnh
+                   HinhAnhs = b.AnhBaiViets.Select(a => a.DuongDan).ToList() 
                })
                .FirstOrDefault();
 
@@ -306,39 +152,46 @@ namespace SWAPFIT.Controllers
             if (post == null)
                 return NotFound();
 
-            // Get additional images from AnhBaiViets for the post, if any
-            //var images = _context.AnhBaiViets
-            //    .Where(a => a.MaBaiViet == id)
-            //    .Select(a => a.DuongDan)
-            //    .ToList();
+        
 
-            //// Add images to the post (if any)
-            //post.HinhAnhs.AddRange(images.Where(img => !string.IsNullOrEmpty(img)));
-
-            return View(post); // Return the post details to the view
+            return View(post); 
         }
 
 
 
 
 
-        // ====================================================
-        // 🟢 DUYỆT BÀI
-        // ====================================================
+       
         public IActionResult Duyet(int id)
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
 
-            // Prepare the SQL command to update the "TrangThai" field in the BaiViets table
-            string sql = "UPDATE BaiViets SET TrangThai = N'Đang hiển thị' WHERE MaBaiViet = {0}";
+           
+            var post = _context.BaiViets.FirstOrDefault(b => b.MaBaiViet == id);
+            if (post == null)
+            {
+                TempData["Error"] = "Không tìm thấy bài viết để duyệt.";
+                return RedirectToAction(nameof(Dashboard));
+            }
 
-            // Execute the SQL command
+           
+            string sql = "UPDATE BaiViets SET TrangThai = N'Đang hiển thị', LyDo = NULL WHERE MaBaiViet = {0}";
             var rowsAffected = _context.Database.ExecuteSqlRaw(sql, id);
 
-            // Check if the update was successful
             if (rowsAffected > 0)
             {
+                
+                _context.ThongBaos.Add(new ThongBao
+                {
+                    MaNguoiDung = post.MaNguoiDung,
+                    NoiDung = $"Bài viết \"{post.TieuDe}\" đã được duyệt.",
+                    LienKet = Url.Action("Index", "User"), 
+                    DaXem = false,
+                    NgayTao = DateTime.Now
+                });
+
+                _context.SaveChanges();
                 TempData["Success"] = "Bài viết đã được duyệt!";
             }
             else
@@ -346,11 +199,10 @@ namespace SWAPFIT.Controllers
                 TempData["Error"] = "Không tìm thấy bài viết để duyệt.";
             }
 
-            // Redirect back to the Dashboard
             return RedirectToAction(nameof(Dashboard));
         }
 
-        // GET: Hiển thị form từ chối
+
         [HttpGet]
         public IActionResult TuChoi(int id)
         {
@@ -369,76 +221,38 @@ namespace SWAPFIT.Controllers
             return View(vm);
         }
 
-        // POST: Xử lý từ chối
+       
         [HttpPost]
         [ValidateAntiForgeryToken]
-
-        //public IActionResult TuChoi(TuChoiBaiVietViewModel vm)  // Nhận cả ViewModel luôn
-        //{
-        //    if (!IsAdmin())
-        //        return RedirectToAction("Index", "Home");
-
-        //    if (!ModelState.IsValid)
-        //    {
-        //        return View(vm); // trả lại form nếu validate lỗi
-        //    }
-
-        //    var post = _context.BaiViets.FirstOrDefault(b => b.MaBaiViet == vm.MaBaiViet);
-        //    if (post == null) return NotFound();
-
-        //    post.TrangThai = "Từ chối";
-        //    //post.LyDoTuChoi = vm.LyDoTuChoi; // nếu bạn có cột này trong bảng BaiViet
-
-        //    // Gửi thông báo
-        //    var tb = new ThongBao
-        //    {
-        //        MaNguoiDung = post.MaNguoiDung,
-        //        NoiDung = $"Bài viết \"{post.TieuDe}\" đã bị từ chối. Lý do: {vm.LyDoTuChoi}",
-        //        LienKet = Url.Action("Details", "BaiViet", new { id = post.MaBaiViet }, Request.Scheme),
-        //        DaXem = false,
-        //        NgayTao = DateTime.Now
-        //    };
-        //    _context.ThongBaos.Add(tb);
-        //    _context.SaveChanges();
-
-        //    TempData["Error"] = "Bài viết đã bị từ chối!";
-        //    return RedirectToAction(nameof(Dashboard));
-        //}
-
-      public IActionResult TuChoi(TuChoiBaiVietViewModel vm)  // Nhận cả ViewModel luôn
+        public IActionResult TuChoi(TuChoiBaiVietViewModel vm)
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
 
             if (!ModelState.IsValid)
-            {
-                return View(vm); // Trả lại form nếu validate lỗi
-            }
+                return View(vm);
 
-            // Find the post using MaBaiViet to get MaNguoiDung
             var post = _context.BaiViets.FirstOrDefault(b => b.MaBaiViet == vm.MaBaiViet);
-            if (post == null)
-                return NotFound();  // Return NotFound if post does not exist
+            if (post == null) return NotFound();
 
-            // Prepare SQL query to update the 'TrangThai' column to "Từ chối"
-            string sqlUpdate = "UPDATE BaiViets SET TrangThai = N'Từ chối' WHERE MaBaiViet = {0}";
+            var lyDo = (vm.LyDoTuChoi ?? "").Trim();
 
-            // Execute the update query using FromSqlRaw
-            var rowsAffected = _context.Database.ExecuteSqlRaw(sqlUpdate, vm.MaBaiViet);
+            string sqlUpdate = "UPDATE BaiViets SET TrangThai = N'Từ chối', LyDo = {1} WHERE MaBaiViet = {0}";
+            var rowsAffected = _context.Database.ExecuteSqlRaw(sqlUpdate, vm.MaBaiViet, lyDo);
 
-            if (rowsAffected == 0)  // If no rows are updated, return NotFound
+            if (rowsAffected == 0)
                 return NotFound();
 
-            // Create and send a notification
-            var tb = new ThongBao
+         
+            _context.ThongBaos.Add(new ThongBao
             {
-                MaNguoiDung = post.MaNguoiDung,  // Get MaNguoiDung from the post
-                NoiDung = $"Bài viết \"{post.TieuDe}\" đã bị từ chối. Lý do: {vm.LyDoTuChoi}",
-                LienKet = Url.Action("Details", "BaiViet", new { id = post.MaBaiViet }, Request.Scheme),
+                MaNguoiDung = post.MaNguoiDung,
+                NoiDung = $"Bài viết \"{post.TieuDe}\" đã bị từ chối. Lý do: {lyDo}",
+                LienKet = Url.Action("Index", "User"),
                 DaXem = false,
                 NgayTao = DateTime.Now
-            };
-            _context.ThongBaos.Add(tb);
+            });
+
             _context.SaveChanges();
 
             TempData["Error"] = "Bài viết đã bị từ chối!";
@@ -448,57 +262,37 @@ namespace SWAPFIT.Controllers
 
 
 
-        // ====================================================
-        // 🗑️ XÓA BÀI (SOFT DELETE)
-        // ====================================================
+       
         [HttpPost]
-        //public IActionResult DeletePostAdmin(int id)
-        //{
-        //    if (!IsAdmin())
-        //        return RedirectToAction("Index", "Home");
-
-        //    var post = _context.BaiViets
-        //        .Include(p => p.AnhBaiViets)
-        //        .FirstOrDefault(p => p.MaBaiViet == id);
-
-        //    if (post == null) return NotFound();
-
-        //    post.TrangThai = "Đã xóa";
-        //    _context.SaveChanges();
-
-        //    TempData["Success"] = "Bài viết đã được chuyển sang trạng thái Đã xóa.";
-        //    return RedirectToAction(nameof(Posts));
-        //}
-
+      
 
         public IActionResult DeletePostAdmin(int id)
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
 
-            // Prepare SQL query to update the 'TrangThai' column to "Đã xóa"
+            
             string sqlUpdate = "UPDATE BaiViets SET TrangThai = N'Đã xóa' WHERE MaBaiViet = {0}";
 
-            // Execute the update query using FromSqlRaw
+           
             var rowsAffected = _context.Database.ExecuteSqlRaw(sqlUpdate, id);
 
-            if (rowsAffected == 0)  // If no rows are updated, return NotFound
+            if (rowsAffected == 0)  
                 return NotFound();
 
             TempData["Success"] = "Bài viết đã được chuyển sang trạng thái Đã xóa.";
-            return RedirectToAction(nameof(Posts));  // Redirect to Posts after successful deletion
+            return RedirectToAction(nameof(Posts));  
         }
 
 
-        // ====================================================
-        // 👤 QUẢN LÝ NGƯỜI DÙNG
-        // ====================================================
+       
         public IActionResult Users()
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
 
             var users = _context.NguoiDungs
+                 .Where(u => u.VaiTro == null || u.VaiTro.ToLower() != "admin") 
                 .OrderBy(u => u.VaiTro)
                 .ToList();
 
@@ -521,19 +315,16 @@ namespace SWAPFIT.Controllers
             return RedirectToAction(nameof(Users));
         }
 
-        // ====================================================
-        // 🏷️ QUẢN LÝ THƯƠNG HIỆU
-        // ====================================================
+       
         public IActionResult Brands()
         {
             var data = _context.ThuongHieus.OrderBy(t => t.TenThuongHieu).ToList();
             return View("~/Views/Brands/Index.cshtml", data);
         }
-        // This method renders the form to create a new brand
-        // XÓA HAI ACTION NÀY ĐI (hoặc comment lại)
+        
         public IActionResult CreateBrand()
         {
-            return View(); // ← Đang gây lỗi
+            return View(); 
         }
 
         [HttpPost]
@@ -567,22 +358,20 @@ namespace SWAPFIT.Controllers
             TempData["Success"] = "Đã xóa thương hiệu.";
             return RedirectToAction(nameof(Brands));
         }
-        //
+        
         public IActionResult BaoCaoTaiKhoan()
         {
             if (!IsAdmin())
                 return RedirectToAction("Index", "Home");
 
-            // Lấy các báo cáo tài khoản từ cơ sở dữ liệu
             var baoCaoTaiKhoans = _context.BaoCaoTaiKhoans
-                .Where(b => b.TrangThai != "Đã xử lý")  // Lọc ra các báo cáo chưa xử lý
+                .Where(b => b.TrangThai != "Đã xử lý")  
                 .OrderByDescending(b => b.NgayTao)
                 .ToList();
 
             return View(baoCaoTaiKhoans);
         }
 
-        // Xử lý báo cáo tài khoản
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CreateBaoCao(int userId, string lyDo)
@@ -595,7 +384,7 @@ namespace SWAPFIT.Controllers
                 MaNguoiBiBaoCao = userId,
                 LyDo = lyDo,
                 NgayTao = DateTime.Now,
-                TrangThai = "Chưa xử lý"  // Trạng thái ban đầu
+                TrangThai = "Chưa xử lý"  
             };
 
             _context.BaoCaoTaiKhoans.Add(baoCao);
@@ -605,7 +394,6 @@ namespace SWAPFIT.Controllers
             return RedirectToAction(nameof(BaoCaoTaiKhoan));
         }
 
-        // Duyệt báo cáo
         public IActionResult DuyetBaoCao(int id)
         {
             if (!IsAdmin())
@@ -637,10 +425,8 @@ namespace SWAPFIT.Controllers
             TempData["Error"] = "Báo cáo tài khoản đã bị từ chối!";
             return RedirectToAction(nameof(Dashboard));
         }
-        // XEM CHI TIẾT BÁO CÁO TÀI KHOẢN
         public IActionResult ChiTietBaoCaoTaiKhoan(int id)
         {
-            // Debugging: log the ID of the report we are trying to fetch
             Debug.WriteLine($"Fetching report details for ID: {id}");
 
             if (!IsAdmin())
@@ -649,26 +435,22 @@ namespace SWAPFIT.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            // Fetch the report, including related entities like user reporting and reported user, and related images
+            
             var report = _context.BaoCaoTaiKhoans
-                .Include(r => r.NguoiBaoCao) // Include user who reported
-                .Include(r => r.NguoiBiBaoCao) // Include the reported user
-                .Include(r => r.BaoCaoTaiKhoanAnhs) // Include images for evidence
+                .Include(r => r.NguoiBaoCao) 
+                .Include(r => r.NguoiBiBaoCao) 
+                .Include(r => r.BaoCaoTaiKhoanAnhs) 
                 .FirstOrDefault(r => r.Id == id);
 
-            // Debugging: Check if report is found or not
             if (report == null)
             {
                 Debug.WriteLine("Report not found for the given ID.");
                 return NotFound();
             }
-            // Debugging: Output report details to verify the correct data is loaded
             Debug.WriteLine($"Report found: {report.LyDo} - Reported by: {report.NguoiBaoCao.HoTen}, Reported user: {report.NguoiBiBaoCao.HoTen}");
 
-            // Debugging: Output the count of images associated with this report
             Debug.WriteLine($"Number of attached images: {report.BaoCaoTaiKhoanAnhs?.Count ?? 0}");
 
-            // Debugging: log the URLs of images if any
             if (report.BaoCaoTaiKhoanAnhs != null && report.BaoCaoTaiKhoanAnhs.Any())
             {
                 foreach (var anh in report.BaoCaoTaiKhoanAnhs)
@@ -684,9 +466,7 @@ namespace SWAPFIT.Controllers
             return View(report);
         }
 
-        // ====================================================
-        // 📊 XẾP HẠNG BÀI VIẾT THEO NGƯỜI DÙNG
-        // ====================================================
+       
         public IActionResult ThongKeBaiVietNguoiDung()
         {
             if (!IsAdmin())
@@ -708,15 +488,13 @@ namespace SWAPFIT.Controllers
                     TuChoi = _context.BaiViets.Count(b =>
                         b.MaNguoiDung == u.MaNguoiDung && b.TrangThai == "Từ chối")
                 })
-                .Where(x => x.TongSoBai > 0)          // chỉ lấy user có bài
-                .OrderByDescending(x => x.TongSoBai)  // xếp hạng
+                .Where(x => x.TongSoBai > 0)          
+                .OrderByDescending(x => x.TongSoBai)  
                 .ToList();
 
-            return View(danhSach);  // Views/Admin/ThongKeBaiVietNguoiDung.cshtml
+            return View(danhSach);  
         }
-        // ====================================================
-        // 📋 THỐNG KÊ BÀI VIẾT CỦA MỘT NGƯỜI DÙNG
-        // ====================================================
+       
         public IActionResult ThongKeBaiViet(int id)
         {
             if (!IsAdmin())
@@ -743,11 +521,9 @@ namespace SWAPFIT.Controllers
                 DanhSachBaiViet = posts
             };
 
-            return View(vm);  // Views/Admin/ThongKeBaiViet.cshtml
+            return View(vm);  
         }
-        // ====================================================
-        // 📊 THỐNG KÊ DANH MỤC: NHIỀU BÀI ĐĂNG & ĐƯỢC MUA NHIỀU NHẤT
-        // ====================================================
+       
         public IActionResult ThongKeDanhMuc()
         {
             var thongKe = _context.DanhMucs
@@ -759,6 +535,7 @@ namespace SWAPFIT.Controllers
                     TongSoBai = _context.BaiViets
                         .Count(bv => bv.MaDanhMuc == dm.MaDanhMuc && bv.TrangThai != "Đã xóa"),
 
+                  
                     TongSoLuotMua = _context.ChiTietDonHangs
                         .Where(ctdh =>
                             ctdh.BaiViet != null &&
@@ -766,11 +543,11 @@ namespace SWAPFIT.Controllers
                             ctdh.BaiViet.TrangThai != "Đã xóa" &&
                             ctdh.DonHang != null &&
                             ctdh.DonHang.TrangThai != null &&
-                            // Bắt hết các kiểu viết "hoàn thành"
-                            (ctdh.DonHang.TrangThai.Trim().ToLower() == "hoanthanh" ||
-                             ctdh.DonHang.TrangThai.Trim().ToLower() == "hoàn thành" ||
-                             ctdh.DonHang.TrangThai.Trim().ToLower() == "hoànthành" ||
-                             ctdh.DonHang.TrangThai.Trim().ToLower().Contains("giao")))
+                            (
+                                ctdh.DonHang.TrangThai == "Đang giao" ||
+                                ctdh.DonHang.TrangThai == "Đã hoàn thành"
+                            )
+                        )
                         .Count()
                 })
                 .OrderByDescending(x => x.TongSoBai)
@@ -779,6 +556,7 @@ namespace SWAPFIT.Controllers
 
             return View(thongKe);
         }
+
 
         //public IActionResult Orders()
         //{

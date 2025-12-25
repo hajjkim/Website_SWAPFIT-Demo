@@ -16,10 +16,6 @@ public class UuDaiController : Controller
     {
         _context = context;
     }
-
-    // =========================================================
-    // 🔹 1. USER – TRANG DANH SÁCH VOUCHER CÓ THỂ NHẬN
-    // =========================================================
     public IActionResult Index()
     {
         var now = DateTime.Now;
@@ -32,12 +28,8 @@ public class UuDaiController : Controller
             .OrderByDescending(v => v.NgayBatDau)
             .ToList();
 
-        return View(uuDaiDangHoatDong); // Views/UuDai/Index.cshtml
+        return View(uuDaiDangHoatDong); 
     }
-
-    // =========================================================
-    // 🔹 2. ADMIN – TẠO ƯU ĐÃI MỚI
-    // =========================================================
     [HttpPost]
     public IActionResult CreateUuDai(
         string tenUuDai,
@@ -55,7 +47,7 @@ public class UuDaiController : Controller
             GiaTri = giaTri,
             NgayBatDau = ngayBatDau,
             NgayKetThuc = ngayKetThuc,
-            TrangThai = "HoatDong" // mặc định
+            TrangThai = "HoatDong" 
         };
 
         _context.UuDais.Add(uuDai);
@@ -64,8 +56,6 @@ public class UuDaiController : Controller
         TempData["Success"] = "Ưu đãi đã được tạo thành công!";
         return RedirectToAction(nameof(ManageUuDai));
     }
-
-    // Danh sách tất cả ưu đãi (admin)
     public IActionResult ManageUuDai()
     {
         var uuDais = _context.UuDais
@@ -73,22 +63,14 @@ public class UuDaiController : Controller
             .ToList();
         return View(uuDais);
     }
-
-    // =========================================================
-    // 🔹 3. ADMIN – CHỈNH SỬA / BẬT TẮT ƯU ĐÃI
-    // =========================================================
-
-    // GET: form sửa
     [HttpGet]
     public IActionResult EditUuDai(int id)
     {
         var uuDai = _context.UuDais.Find(id);
         if (uuDai == null) return NotFound();
 
-        return View(uuDai); // Views/UuDai/EditUuDai.cshtml
+        return View(uuDai); 
     }
-
-    // POST: lưu sửa
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult EditUuDai(UuDai model)
@@ -111,8 +93,6 @@ public class UuDaiController : Controller
         TempData["Success"] = "Cập nhật ưu đãi thành công!";
         return RedirectToAction(nameof(ManageUuDai));
     }
-
-    // Bật / tắt nhanh
     [HttpPost]
     public IActionResult ToggleStatus(int id)
     {
@@ -141,10 +121,8 @@ public class UuDaiController : Controller
         return RedirectToAction(nameof(ManageUuDai));
     }
 
-    // =========================================================
-    // 🔹 4. USER – LƯU VOUCHER (cách dùng Ajax)
     [HttpPost]
-    [IgnoreAntiforgeryToken] // vì ta không gửi token
+    [IgnoreAntiforgeryToken] 
     public IActionResult SaveVoucher(int voucherId)
     {
         var userId = HttpContext.Session.GetInt32("MaNguoiDung");
@@ -155,8 +133,8 @@ public class UuDaiController : Controller
         var voucher = _context.UuDais.FirstOrDefault(v =>
     v.MaUuDai == voucherId &&
     v.TrangThai.Trim() == "HoatDong" &&
-    v.NgayBatDau <= DateTime.Now.AddMonths(12) &&  // cho phép voucher tương lai
-    v.NgayKetThuc >= DateTime.Now.AddMonths(-12)); // chấp nhận quá khứ
+    v.NgayBatDau <= DateTime.Now.AddMonths(12) &&  
+    v.NgayKetThuc >= DateTime.Now.AddMonths(-12)); 
 
         if (voucher == null)
             return Json(new { success = false, message = "Voucher không hợp lệ hoặc đã hết hạn!" });
@@ -181,12 +159,6 @@ public class UuDaiController : Controller
 
         return Json(new { success = true, message = "Đã lưu voucher thành công!" });
     }
-
-    // =========================================================
-    // 🔹 5. USER – LƯU VOUCHER (click nút, redirect lại trang)
-    // =========================================================
-    // ⭐ Action LƯU VOUCHER VÀO VÍ NGƯỜI DÙNG
-    // ⭐ Action LƯU VOUCHER VÀO VÍ NGƯỜI DÙNG
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult ClaimVoucher(int id)
@@ -194,8 +166,6 @@ public class UuDaiController : Controller
         var maNguoiDung = HttpContext.Session.GetInt32("MaNguoiDung");
         if (maNguoiDung == null)
             return RedirectToAction("Login", "Account");
-
-        // 1. Lấy voucher đang hoạt động + còn trong thời gian
         var voucher = _context.UuDais
             .FirstOrDefault(v =>
                 v.MaUuDai == id &&
@@ -209,7 +179,6 @@ public class UuDaiController : Controller
             return RedirectToAction("Index");
         }
 
-        // 2. Check GIỚI HẠN SỐ LƯỢNG (tổng số user có thể nhận)
         if (voucher.GioiHanSoLuong.HasValue)
         {
             var soDaNhan = _context.UserVouchers.Count(uv => uv.VoucherId == id);
@@ -219,8 +188,6 @@ public class UuDaiController : Controller
                 return RedirectToAction("Index");
             }
         }
-
-        // 3. Check 1 USER chỉ được lưu voucher này 1 lần
         bool daNhan = _context.UserVouchers
             .Any(uv => uv.UserId == maNguoiDung.Value && uv.VoucherId == id);
 
@@ -229,8 +196,6 @@ public class UuDaiController : Controller
             TempData["Error"] = "Bạn đã lưu voucher này rồi.";
             return RedirectToAction("Index");
         }
-
-        // 4. Lưu vào bảng UserVouchers
         var userVoucher = new UserVoucher
         {
             UserId = maNguoiDung.Value,
@@ -244,11 +209,6 @@ public class UuDaiController : Controller
         TempData["Success"] = "Đã lưu voucher vào ví của bạn!";
         return RedirectToAction("Index");
     }
-
-
-    // =========================================================
-    // 🔹 6. USER – XEM “VÍ VOUCHER” CỦA MÌNH
-    // =========================================================
     public IActionResult MyVouchers()
     {
         var maNguoiDung = HttpContext.Session.GetInt32("MaNguoiDung");
@@ -259,16 +219,11 @@ public class UuDaiController : Controller
 
         var myVouchers = _context.UserVouchers
             .Where(uv => uv.UserId == maNguoiDung.Value)
-            .Include(uv => uv.Voucher) // navigation trong UserVoucher
+            .Include(uv => uv.Voucher) 
             .OrderByDescending(uv => uv.DateClaimed)
             .ToList();
-
-        // View: Views/UuDai/MyVouchers.cshtml
-        // bạn có thể hiển thị: Tên, Mô tả, Hết hạn chưa, v.v.
         return View(myVouchers);
     }
-
-    // User xóa 1 voucher khỏi ví (tuỳ chọn)
     [HttpPost]
     public IActionResult RemoveFromWallet(int id)
     {
@@ -288,11 +243,6 @@ public class UuDaiController : Controller
 
         return RedirectToAction(nameof(MyVouchers));
     }
-
-    // =========================================================
-    // 🔹 7. ÁP DỤNG VOUCHER VÀO ĐƠN HÀNG (ví dụ)
-    // =========================================================
-    // action này bạn có thể gọi bằng Ajax ở trang Checkout
     [HttpPost]
     public IActionResult ApplyVoucherToTotal(int voucherId, decimal total)
     {

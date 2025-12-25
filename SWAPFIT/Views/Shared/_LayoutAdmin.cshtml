@@ -217,11 +217,17 @@
                 display: none;
             }
         }
+
+        .topbar .btn-light {
+            border-radius: 999px;
+            font-weight: 500;
+            padding: 6px 12px;
+        }
+
     </style>
 </head>
 <body>
     <div class="layout-wrapper">
-        <!-- SIDEBAR -->
         <aside class="sidebar" id="adminSidebar">
             <div class="sidebar-logo">
                 <i class="bi bi-circle-fill"></i>
@@ -231,7 +237,6 @@
             <div class="sidebar-divider"></div>
 
             <ul class="sidebar-menu">
-                <!-- Dashboard -->
                 <li class="sidebar-item"> <a asp-controller="Admin" asp-action="Dashboard" class="sidebar-link @(currentController == "Admin" && currentAction == "Dashboard" ? "active" : "")"> <i class="bi bi-house-door"></i> <span class="sidebar-text">Dashboard</span> </a> </li> <!-- New Quick Action Items -->
                 <li class="sidebar-item"> <a asp-controller="Admin" asp-action="Users" class="sidebar-link @(currentController == "Admin" && currentAction == "Users" ? "active" : "")"> <i class="bi bi-person"></i> <span class="sidebar-text">Người dùng</span> </a> </li>
                 <li class="sidebar-item"> <a asp-controller="Admin" asp-action="Posts" class="sidebar-link @(currentController == "Admin" && currentAction == "Posts" ? "active" : "")"> <i class="bi bi-newspaper"></i> <span class="sidebar-text">Bài viết</span> </a> </li>
@@ -248,26 +253,41 @@
                 <li class="sidebar-item"> <a asp-controller="Admin" asp-action="Orders" class="sidebar-link @(currentController == "Admin" && currentAction == "Orders" ? "active" : "")"> <i class="bi bi-box"></i> <span class="sidebar-text">Quản lý đơn hàng</span> </a> </li>
                 <li class="sidebar-item"> <a asp-controller="Admin" asp-action="OrderReportByUser" class="sidebar-link @(currentController == "Admin" && currentAction == "OrderReportByUser" ? "active" : "")"> <i class="bi bi-person-lines-fill"></i> <span class="sidebar-text">Báo cáo đơn hàng theo người dùng</span> </a> </li>
                 <li class="sidebar-item"> <a asp-controller="Admin" asp-action="OrderReportByStatus" class="sidebar-link @(currentController == "Admin" && currentAction == "OrderReportByStatus" ? "active" : "")"> <i class="bi bi-file-earmark-pdf"></i> <span class="sidebar-text">Báo cáo trạng thái đơn hàng</span> </a> </li>
-                <!-- Other menu items (as you had before) -->
             </ul>
         </aside>
 
-        <!-- NÚT MŨI TÊN THU GỌN -->
         <button type="button" id="sidebarToggle" class="sidebar-toggle" onclick="toggleSidebar()">
             <i class="bi bi-chevron-left"></i>
         </button>
 
         <div class="flex-grow-1 w-100">
-            <!-- TOPBAR -->
             <header class="topbar">
-                <div class="topbar-user">
-                    <span class="topbar-avatar">A</span>
-                    <div>
-                        <div style="font-weight:600;">Admin</div>
-                        <small>Quản trị viên</small>
+                <div class="d-flex align-items-center gap-3">
+
+                    <div class="topbar-user">
+                        <span class="topbar-avatar">A</span>
+                        <div>
+                            <div style="font-weight:600;">Admin</div>
+                            <small>Quản trị viên</small>
+                        </div>
                     </div>
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn btn-sm btn-light d-flex align-items-center gap-1"
+                                title="Đăng xuất">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-md-inline">Đăng xuất</span>
+                        </button>
+                    </form>
+
                 </div>
             </header>
+
 
             <main class="content">
                 @RenderBody()

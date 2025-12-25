@@ -21,7 +21,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="NewFolder\" />
 		<!-- Change backslashes to forward slashes -->
 		<Folder Include="wwwroot/images/no-image.png" />
 	</ItemGroup>

@@ -15,40 +15,6 @@ namespace SWAPFIT.Controllers
         {
             _context = context;
         }
-
-        // ================== TRANG CHỦ ==================
-        //public IActionResult Index()
-        //{
-        //    // 1️⃣ Lấy danh mục (model chính của view)
-        //    var danhMucs = _context.DanhMucs.ToList();
-
-        //    // 2️⃣ Lấy danh sách voucher đang hoạt động
-        //    var now = DateTime.Now;
-
-        //    var activeVouchers = _context.UuDais
-        //        .Where(v =>
-        //            v.TrangThai == "HoatDong" &&
-        //            v.NgayBatDau <= now &&
-        //            v.NgayKetThuc >= now
-        //        )
-        //        .ToList();
-
-        //    // Nếu có giới hạn số lượng thì lọc thêm
-        //    activeVouchers = activeVouchers
-        //        .Where(v =>
-        //            !v.GioiHanSoLuong.HasValue ||    // không giới hạn
-        //            _context.UserVouchers.Count(uv => uv.VoucherId == v.MaUuDai)
-        //                < v.GioiHanSoLuong.Value     // còn slot
-        //        )
-        //        .OrderByDescending(v => v.NgayBatDau)
-        //        .ToList();
-
-        //    // 3️⃣ Đẩy sang ViewBag để view dùng
-        //    ViewBag.ActiveVouchers = activeVouchers;
-
-        //    return View(danhMucs);
-        //}
-        //----------------------------------------
         public IActionResult Index()
         {
             var danhMucs = _context.DanhMucs.ToList();
@@ -57,11 +23,11 @@ namespace SWAPFIT.Controllers
             var activeVouchers = _context.UuDais
                 .Where(v =>
                     v.TrangThai.Trim() == "HoatDong" &&
-                    v.NgayBatDau <= DateTime.Now.AddMonths(12) &&  // cho phép voucher trong tương lai 12 tháng
-                    v.NgayKetThuc >= DateTime.Now.AddMonths(-12))   // chấp nhận cả quá khứ
+                    v.NgayBatDau <= now &&
+                    v.NgayKetThuc >= now
+                )
                 .ToList();
 
-            // Lọc giới hạn số lượng (chỉ 1 lần query DB – siêu nhanh)
             var claimedCounts = _context.UserVouchers
                 .GroupBy(uv => uv.VoucherId)
                 .Select(g => new { VoucherId = g.Key, Count = g.Count() })
@@ -76,12 +42,11 @@ namespace SWAPFIT.Controllers
                 .ToList();
 
             ViewBag.ActiveVouchers = activeVouchers;
-
             return View(danhMucs);
         }
 
 
-        // =============== THÊM DANH MỤC ===============
+
         [HttpPost]
         public IActionResult ThemDanhMuc(DanhMuc danhMuc)
         {

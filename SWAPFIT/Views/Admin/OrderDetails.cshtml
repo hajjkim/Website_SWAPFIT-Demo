@@ -10,7 +10,6 @@
         <div class="card-body">
             <h4 class="mb-3 text-success fw-bold">Mã đơn hàng: @Model.MaDonHang</h4>
 
-            <!-- NGƯỜI MUA – HIỂN THỊ ĐÚNG 100% DÙ TÀI KHOẢN BỊ XÓA -->
             <p class="mb-2">
                 <strong>Người mua:</strong>
                 @{
@@ -54,7 +53,6 @@
                         <strong>Sản phẩm:</strong> @item.BaiViet.TieuDe
                     </div>
 
-                    <!-- Hiển thị hình ảnh sản phẩm -->
                     @if (item.BaiViet.AnhBaiViets != null && item.BaiViet.AnhBaiViets.Any())
                     {
                         <div class="mb-3">
@@ -93,7 +91,6 @@
         </div>
     </div>
 
-    <!-- NÚT THAO TÁC -->
     <div class="d-flex flex-wrap gap-3 align-items-center">
         <a asp-action="Orders" class="btn btn-outline-secondary ms-auto">
             ← Quay lại danh sách đơn hàng

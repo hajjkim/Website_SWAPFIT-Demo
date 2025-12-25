@@ -91,7 +91,6 @@
         border-top-right-radius: 10px;
     }
 
-    /* Overlay HẾT HÀNG */
     .soldout-overlay {
         position: absolute;
         inset: 0;
@@ -115,8 +114,7 @@
 <div class="container mt-4">
     <div class="row g-4">
 
-        <!-- ẢNH SẢN PHẨM -->
-        <!-- ẢNH SẢN PHẨM + GALLERY -->
+       
         <div class="col-md-6 text-center position-relative">
 
             @{
@@ -127,7 +125,6 @@
                 else if (!bigImg.StartsWith("/")) bigImg = "/" + bigImg;
             }
 
-            <!-- Ảnh lớn -->
             <img id="mainProductImg"
                  src="@bigImg"
                  class="img-fluid rounded shadow-sm mb-3"
@@ -141,7 +138,6 @@
                 </div>
             }
 
-            <!-- Thumbnail gallery -->
             @if (images.Count > 1)
             {
                 <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
@@ -162,7 +158,6 @@
         </div>
 
 
-        <!-- THÔNG TIN SẢN PHẨM -->
         <div class="col-md-6">
             <h3 class="product-title">@Model.TieuDe</h3>
 
@@ -211,7 +206,6 @@
                 <p class="mb-0"><i class="bi bi-arrow-counterclockwise"></i> Không áp dụng hoàn trả với hàng tặng</p>
             </div>
 
-            <!-- THÔNG TIN NGƯỜI BÁN -->
             <div class="seller-box mt-4 p-3 border rounded shadow-sm bg-white">
                 <h5 class="text-success fw-semibold mb-3">
                     <i class="bi bi-person-circle"></i> Người bán
@@ -274,7 +268,6 @@
         </div>
     </div>
 
-    <!-- THÔNG TIN SẢN PHẨM -->
     <div class="mt-5">
         <h5 class="fw-semibold mb-3">Thông tin sản phẩm</h5>
         <table class="table table-borderless product-specs w-75">
@@ -285,7 +278,6 @@
         </table>
     </div>
 
-    <!-- BÌNH LUẬN -->
     <div class="rating-box mt-5">
         <h5 class="fw-semibold mb-3">Phản hồi từ khách hàng</h5>
 
@@ -331,12 +323,10 @@
         </form>
     </div>
 
-    <!-- QUAY LẠI -->
     <div class="mt-4">
         <a href="javascript:history.back()" class="btn btn-outline-success">← Quay lại danh sách</a>
     </div>
 
-    <!-- SẢN PHẨM LIÊN QUAN -->
     @if (ViewBag.SanPhamLienQuan is List<SWAPFIT.Models.BaiViet> related && related.Any())
     {
         <div class="mt-5">
